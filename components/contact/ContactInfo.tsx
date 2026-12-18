@@ -28,9 +28,7 @@ export function ContactInfo() {
                     <div>
                         <h3 className="text-lg font-bold text-gray-900 mb-1">Call Us</h3>
                         <div className="space-y-1">
-                            <a href="tel:+94766094212" className="text-gray-600 hover:text-[var(--color-primary)] block transition-colors">+94 76 609 4212</a>
-                            <a href="tel:+94741022110" className="text-gray-600 hover:text-[var(--color-primary)] block transition-colors">+94 74 102 2110</a>
-                        </div>
+                            <a href="tel:+94766094212" className="text-gray-600 hover:text-[var(--color-primary)] block transition-colors">+94 76 609 4212</a>                        </div>
                     </div>
                 </div>
 

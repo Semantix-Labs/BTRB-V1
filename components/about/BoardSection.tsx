@@ -1,8 +1,22 @@
 import { User } from "lucide-react";
 import Image from "next/image";
 
-// Static data based on provided copy
-const members = [
+type Member = {
+    id: string;
+    name: string;
+    role: string;
+    credentials?: string;
+    bio: string[];
+    image?: string;
+    imageClassName?: string;
+    visible?: boolean; // set to false to hide just this profile
+};
+
+// Show or hide the whole Advisory Committee (heading and all profiles).
+// Hidden until the final list of members and their profiles is available.
+const SHOW_ADVISORY_COMMITTEE = false;
+
+const boardOfDirectors: Member[] = [
     {
         id: "1",
         name: "Dr Anton James",
@@ -18,12 +32,12 @@ const members = [
     },
     {
         id: "2",
-        name: "Chrystal Honsaker",
+        name: "Dr C. Jane Honsaker",
         role: "Secretary",
-        credentials: "BCBA | IBA | LBA | MEd | PhD Candidate",
+        credentials: "PhD | BCBA | IBA | LBA | MEd",
         bio: [
-            "Chrystal Honsaker is a Behaviour Analyst with 23 years of experience in Applied Behaviour Analysis (ABA). She is a Board Certified Behaviour Analyst (BCBA), a Licensed Behavior Analyst (LBA) in the state of Hawaii (USA), and an International Behaviour Analyst (IBA) through the International Behaviour Analysis Organization (IBAO). She has held numerous leadership roles directing regional ABA programmes, overseeing clinical operations, and supervising and training behaviour analysts and behaviour therapists.",
-            "Chrystal is a Founder of the Behaviour Analysis Registration Board (BARB) and currently serves as the Assistant Director of The Tree House International. She holds a graduate certification in Organizational Behavior from Harvard Extension School (USA), and her work focuses on strengthening organisational practices within ABA while advancing sustainable, high-quality behavioural services. With expertise in International Psychology, specialising in Organisations and Systems, she applies a systems-level perspective to service delivery models informed by her work in diverse cross-cultural and international ABA contexts.",
+            "Dr C. Jane Honsaker is a Behaviour Analyst with nearly 25 years of experience in Applied Behaviour Analysis (ABA). She is a Board Certified Behaviour Analyst (BCBA), a Licensed Behavior Analyst (LBA) in the state of Hawaii (USA), and an International Behaviour Analyst (IBA) through the International Behaviour Analysis Organization (IBAO). She has held numerous leadership roles directing regional ABA programmes, overseeing clinical operations, and supervising and training behaviour analysts and behaviour therapists.",
+            "Dr. Honsaker is a Founder of the Behaviour Analysis Registration Board (BARB) and currently serves as the Director of The Tree House International. She holds a PhD in International Psychology, with a specialization in Organisations and Systems, as well as a graduate certification in Organisational Behavior from Harvard Extension School (USA). Her work centres on strengthening the organisational and operational foundations of ABA service providers, supporting the development, implementation, and expansion of sustainable, high-quality services. Drawing on her experience across diverse international and cross-cultural settings, she brings an integrated perspective to strengthening professional standards and advancing the regulation of behaviour analysis.",
         ],
         image: "/Chrystal (CJ) Honsaker.jpeg",
         imageClassName: "object-cover object-top"
@@ -41,6 +55,66 @@ const members = [
     }
 ];
 
+// Placeholders until appointments are finalised. Fill in name, role, credentials,
+// bio and image (a file in /public) for each member; set visible: false to hide one.
+const advisoryCommittee: Member[] = [
+    { id: "advisory-1", name: "To be announced", role: "Advisory Committee Member", bio: [], visible: true },
+    { id: "advisory-2", name: "To be announced", role: "Advisory Committee Member", bio: [], visible: true },
+    { id: "advisory-3", name: "To be announced", role: "Advisory Committee Member", bio: [], visible: true },
+    { id: "advisory-4", name: "To be announced", role: "Advisory Committee Member", bio: [], visible: true },
+    { id: "advisory-5", name: "To be announced", role: "Advisory Committee Member", bio: [], visible: true },
+    { id: "advisory-6", name: "To be announced", role: "Advisory Committee Member", bio: [], visible: true },
+];
+
+function MemberCard({ member }: { member: Member }) {
+    return (
+        <div className="group p-8 rounded-2xl border border-gray-100 bg-white hover:border-[var(--color-primary)]/20 hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+            <div className="flex flex-col items-center text-center mb-6 min-h-[230px]">
+                <div className="w-24 h-24 rounded-full bg-gray-50 border-4 border-white shadow-md flex items-center justify-center text-gray-400 group-hover:border-[var(--color-secondary)] transition-colors mb-4 overflow-hidden relative">
+                    {member.image ? (
+                        <Image src={member.image} alt={member.name} fill className={member.imageClassName || "object-cover"} />
+                    ) : (
+                        <User className="w-10 h-10" />
+                    )}
+                </div>
+                <h4 className="font-bold text-xl text-[var(--color-primary)] mb-1">{member.name}</h4>
+                <p className="text-sm font-bold uppercase tracking-wide text-[var(--color-secondary)] mb-2">{member.role}</p>
+                {member.credentials && (
+                    <div className="bg-blue-50 px-3 py-1 rounded-full mt-auto">
+                        <p className="text-[10px] font-semibold text-blue-800 uppercase tracking-tight text-center leading-tight">
+                            {member.credentials}
+                        </p>
+                    </div>
+                )}
+            </div>
+            {member.bio.length > 0 && (
+                <div className="border-t border-gray-100 pt-6 space-y-3">
+                    {member.bio.map((paragraph, i) => (
+                        <p key={i} className="text-gray-600 text-sm leading-relaxed text-justify">
+                            {paragraph}
+                        </p>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function MemberGroup({ heading, members }: { heading: string; members: Member[] }) {
+    const visibleMembers = members.filter((m) => m.visible !== false);
+    if (visibleMembers.length === 0) return null;
+    return (
+        <div className="mb-16 last:mb-0">
+            <h3 className="text-2xl font-bold font-heading text-[var(--color-primary)] text-center mb-8">{heading}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {visibleMembers.map((member) => (
+                    <MemberCard key={member.id} member={member} />
+                ))}
+            </div>
+        </div>
+    );
+}
+
 export function BoardSection() {
     return (
         <section className="py-24 bg-white">
@@ -52,35 +126,8 @@ export function BoardSection() {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {members.map((member) => (
-                        <div key={member.id} className="group p-8 rounded-2xl border border-gray-100 bg-white hover:border-[var(--color-primary)]/20 hover:shadow-xl transition-all duration-300 flex flex-col h-full">
-                            <div className="flex flex-col items-center text-center mb-6 min-h-[230px]">
-                                <div className="w-24 h-24 rounded-full bg-gray-50 border-4 border-white shadow-md flex items-center justify-center text-gray-400 group-hover:border-[var(--color-secondary)] transition-colors mb-4 overflow-hidden relative">
-                                    {member.image ? (
-                                        <Image src={member.image} alt={member.name} fill className={member.imageClassName || "object-cover"} />
-                                    ) : (
-                                        <User className="w-10 h-10" />
-                                    )}
-                                </div>
-                                <h3 className="font-bold text-xl text-[var(--color-primary)] mb-1">{member.name}</h3>
-                                <p className="text-sm font-bold uppercase tracking-wide text-[var(--color-secondary)] mb-2">{member.role}</p>
-                                <div className="bg-blue-50 px-3 py-1 rounded-full mt-auto">
-                                    <p className="text-[10px] font-semibold text-blue-800 uppercase tracking-tight text-center leading-tight">
-                                        {member.credentials}
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="border-t border-gray-100 pt-6 space-y-3">
-                                {member.bio.map((paragraph, i) => (
-                                    <p key={i} className="text-gray-600 text-sm leading-relaxed text-justify">
-                                        {paragraph}
-                                    </p>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <MemberGroup heading="Board of Directors" members={boardOfDirectors} />
+                {SHOW_ADVISORY_COMMITTEE && <MemberGroup heading="Advisory Committee" members={advisoryCommittee} />}
             </div>
         </section>
     );

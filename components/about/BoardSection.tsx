@@ -13,8 +13,7 @@ type Member = {
 };
 
 // Show or hide the whole Advisory Committee (heading and all profiles).
-// Hidden until the final list of members and their profiles is available.
-const SHOW_ADVISORY_COMMITTEE = false;
+const SHOW_ADVISORY_COMMITTEE = true;
 
 const boardOfDirectors: Member[] = [
     {

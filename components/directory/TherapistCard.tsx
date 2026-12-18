@@ -9,7 +9,6 @@ export interface Therapist {
     supervisor_name: string | null;
     supervisor_email: string | null;
     registration_number: string | null;
-    work_place_address: string | null;
     city: string | null;
     profile_image_url: string | null;
     bio: string | null;
@@ -94,12 +93,10 @@ export function TherapistCard({ therapist }: { therapist: Therapist }) {
                         </div>
                     )}
 
-                    {therapist.work_place_address && (
+                    {therapist.city && (
                         <div className="flex items-start gap-2 text-gray-500 text-sm mb-3">
                             <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-gray-400" />
-                            <span>
-                                {[therapist.work_place_address, therapist.city].filter(Boolean).join(', ')}
-                            </span>
+                            <span>{therapist.city}</span>
                         </div>
                     )}
 

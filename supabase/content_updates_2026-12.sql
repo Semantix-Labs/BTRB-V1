@@ -19,9 +19,11 @@ alter table public.therapists
   add column if not exists supervisor_name text,
   add column if not exists supervisor_email text;
 
--- Expose the new columns in the public directory. New columns must go at the END of the view.
--- Column list matches the live view as of Dec 2026, plus title and supervisor details.
-create or replace view public.public_directory as
+-- Public directory view: adds title + supervisor details (items 3, 4) and
+-- removes work_place_address (item 5: show city only — the view is readable by anyone).
+-- Dropping a column needs drop + create, which also resets grants, so they are re-applied.
+drop view if exists public.public_directory;
+create view public.public_directory as
 select
   id,
   full_name,
@@ -30,7 +32,6 @@ select
   registration_number,
   designation,
   work_place_name,
-  work_place_address,
   city,
   status,
   title,
@@ -38,3 +39,4 @@ select
   supervisor_email
 from public.therapists
 where directory_visible = true;
+grant select on public.public_directory to anon, authenticated;

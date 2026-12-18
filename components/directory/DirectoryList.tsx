@@ -30,7 +30,7 @@ export async function DirectoryList({
     }
 
     if (query) {
-        dbQuery = dbQuery.or(`full_name.ilike.%${query}%,designation.ilike.%${query}%,work_place_address.ilike.%${query}%,city.ilike.%${query}%`);
+        dbQuery = dbQuery.or(`full_name.ilike.%${query}%,designation.ilike.%${query}%,city.ilike.%${query}%`);
     }
 
     if (city) {

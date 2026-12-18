@@ -134,7 +134,11 @@ function AttachmentLink({ label, url, fileName }: { label: string; url?: string;
                 <FileX className="w-4 h-4 text-gray-300 shrink-0" />
                 <div>
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{label}</p>
-                    <p className="text-xs text-gray-400 italic">Not provided</p>
+                    {fileName ? (
+                        <p className="text-xs text-red-500 italic">Uploaded ({name}) but the link could not be created — reload to retry</p>
+                    ) : (
+                        <p className="text-xs text-gray-400 italic">Not provided</p>
+                    )}
                 </div>
             </div>
         );

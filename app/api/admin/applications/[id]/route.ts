@@ -38,9 +38,10 @@ export async function GET(
         FILE_FIELDS.map(async (field) => {
             const path = data[field]
             if (!path) return
-            const { data: urlData } = await db.storage
+            const { data: urlData, error: urlErr } = await db.storage
                 .from('application-documents')
                 .createSignedUrl(path, 86400)
+            if (urlErr) console.error(`Signed URL failed for ${field} (${path}):`, urlErr.message)
             if (urlData?.signedUrl) signedUrls[field] = urlData.signedUrl
         })
     )

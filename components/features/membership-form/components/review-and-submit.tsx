@@ -20,35 +20,25 @@ const STEP_LABELS: Record<Step, string> = {
 };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
-const ALLOWED_TYPES = /^(image\/.+|application\/pdf)$/;
+// Must match every `accept` on the form's file inputs: images (NIC), PDF and Word documents
+const ALLOWED_TYPES = /^(image\/.+|application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/;
+const ALLOWED_EXTENSIONS = /\.(pdf|doc|docx|jpe?g|png|gif|webp|heic)$/i; // some browsers send an empty file.type
 
-async function tryUploadFile(
-    file: File | undefined,
-    folder: string
-): Promise<string | null> {
+// Returns the storage path, or throws with a message the applicant can act on.
+async function uploadFile(file: File | undefined, folder: string): Promise<string | null> {
     if (!file) return null;
-    if (file.size > MAX_FILE_SIZE) {
-        console.warn(`Upload skipped — file too large (${(file.size / 1024 / 1024).toFixed(1)} MB): ${file.name}`);
-        return null;
-    }
-    if (!ALLOWED_TYPES.test(file.type)) {
-        console.warn(`Upload skipped — invalid type (${file.type}): ${file.name}`);
-        return null;
+    if (!ALLOWED_TYPES.test(file.type) && !ALLOWED_EXTENSIONS.test(file.name)) {
+        throw new Error(`"${file.name}" is not a supported file type (use PDF, Word or an image)`);
     }
     // Sanitize filename — Supabase Storage rejects keys with spaces or special chars
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const filePath = `${folder}/${Date.now()}_${safeName}`;
-    try {
-        const { error } = await supabase.storage.from(BUCKET).upload(filePath, file);
-        if (error) {
-            console.warn(`Upload skipped (${file.name}):`, error.message);
-            return null;
-        }
-        return filePath;
-    } catch (err) {
-        console.warn(`Upload exception (${file.name}):`, err);
-        return null;
+    const { error } = await supabase.storage.from(BUCKET).upload(filePath, file);
+    if (error) {
+        console.error(`Upload failed (${file.name}):`, error.message);
+        throw new Error(`"${file.name}" could not be uploaded (${error.message})`);
     }
+    return filePath;
 }
 
 export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData }) {
@@ -82,8 +72,26 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
         setStep('uploading');
 
         try {
-            // --- Step 1: Upload files individually (non-fatal) ---
+            // --- Step 1: Upload files. Any failure stops the submission so the
+            // application is never saved without documents the applicant attached.
             const files = formData.files ?? {};
+            const results = await Promise.allSettled([
+                uploadFile(files['nicFrontFile'], 'nic'),
+                uploadFile(files['nicBackFile'], 'nic'),
+                uploadFile(files['expiredRBTFile'], 'certifications'),
+                uploadFile(files['expiredBAFile'], 'certifications'),
+                uploadFile(files['behaviourAnalystFile'], 'certifications'),
+                uploadFile(files['educationFile'], 'education'),
+                uploadFile(files['workExperienceFile'], 'work'),
+                uploadFile(files['cvFile'], 'cv'),
+                uploadFile(files['insuranceFile'], 'insurance'),
+            ]);
+            const failures = results
+                .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+                .map((r) => (r.reason instanceof Error ? r.reason.message : String(r.reason)));
+            if (failures.length > 0) {
+                throw new Error(`Your application was not submitted. ${failures.join('; ')}. Please check the file(s) and try again.`);
+            }
             const [
                 nicFrontPath,
                 nicBackPath,
@@ -94,17 +102,7 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                 workExpPath,
                 cvPath,
                 insurancePath,
-            ] = await Promise.all([
-                tryUploadFile(files['nicFrontFile'], 'nic'),
-                tryUploadFile(files['nicBackFile'], 'nic'),
-                tryUploadFile(files['expiredRBTFile'], 'certifications'),
-                tryUploadFile(files['expiredBAFile'], 'certifications'),
-                tryUploadFile(files['behaviourAnalystFile'], 'certifications'),
-                tryUploadFile(files['educationFile'], 'education'),
-                tryUploadFile(files['workExperienceFile'], 'work'),
-                tryUploadFile(files['cvFile'], 'cv'),
-                tryUploadFile(files['insuranceFile'], 'insurance'),
-            ]);
+            ] = results.map((r) => (r.status === 'fulfilled' ? r.value : null));
 
             // --- Step 2: Insert into DB via service-role API ---
             setStep('saving');

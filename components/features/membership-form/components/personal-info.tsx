@@ -108,6 +108,8 @@ function DateOfBirthInput({
     );
 }
 
+const TITLES = ['Mr.', 'Mrs.', 'Miss', 'Ms.', 'Dr.'];
+
 export function PersonalInfo({ formData, updateFormData }: ComponentProps) {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         updateFormData({ [e.target.name]: e.target.value });
@@ -132,15 +134,31 @@ export function PersonalInfo({ formData, updateFormData }: ComponentProps) {
         <div className="space-y-4">
             <h2 className="text-2xl font-semibold">Section 1. Personal Information</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <Label htmlFor="firstName">First name <span className="text-red-500">*</span></Label>
-                    <Input
-                        id="firstName"
-                        name="firstName"
-                        value={formData.firstName || ''}
-                        onChange={handleChange}
-                        required
-                    />
+                <div className="flex gap-2">
+                    <div className="w-24 shrink-0">
+                        <Label htmlFor="title">Title <span className="text-red-500">*</span></Label>
+                        <select
+                            id="title"
+                            name="title"
+                            value={formData.title || ''}
+                            onChange={(e) => updateFormData({ title: e.target.value })}
+                            required
+                            className="flex h-10 w-full rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                        >
+                            <option value="" disabled>Select</option>
+                            {TITLES.map((t) => <option key={t} value={t}>{t}</option>)}
+                        </select>
+                    </div>
+                    <div className="flex-1">
+                        <Label htmlFor="firstName">First name <span className="text-red-500">*</span></Label>
+                        <Input
+                            id="firstName"
+                            name="firstName"
+                            value={formData.firstName || ''}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
                 </div>
                 <div>
                     <Label htmlFor="surname">Surname <span className="text-red-500">*</span></Label>

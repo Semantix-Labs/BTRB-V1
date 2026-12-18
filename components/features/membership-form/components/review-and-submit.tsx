@@ -58,11 +58,11 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
 
     const getSpecialization = (data: ApplicationFormData) => {
         const specs = [];
-        if (data.currentRBT) specs.push('RBT');
-        if (data.currentIBT) specs.push('IBT');
-        if (data.practicingBehaviorTherapist) specs.push('Behavior Therapist');
-        if (data.behaviourAnalyst) specs.push('Behavior Analyst');
-        if (data.otherABAQualifications) specs.push('Other ABA');
+        if (data.currentRBT) specs.push('Currently Certified Behaviour Therapist');
+        if (data.behaviourAnalyst) specs.push('Currently Certified Behaviour Analyst');
+        if (data.expiredRBT) specs.push('Previously Certified Behaviour Therapist');
+        if (data.expiredBA) specs.push('Previously Certified Behaviour Analyst');
+        if (data.otherABAQualifications) specs.push('Other');
         return specs.join(', ') || 'Not specified';
     };
 
@@ -88,7 +88,8 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                 nicFrontPath,
                 nicBackPath,
                 expiredRbtPath,
-                expiredIbtPath,
+                expiredBaPath,
+                behaviourAnalystPath,
                 educationPath,
                 workExpPath,
                 cvPath,
@@ -97,13 +98,13 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                 tryUploadFile(files['nicFrontFile'], 'nic'),
                 tryUploadFile(files['nicBackFile'], 'nic'),
                 tryUploadFile(files['expiredRBTFile'], 'certifications'),
-                tryUploadFile(files['expiredIBTFile'], 'certifications'),
+                tryUploadFile(files['expiredBAFile'], 'certifications'),
+                tryUploadFile(files['behaviourAnalystFile'], 'certifications'),
                 tryUploadFile(files['educationFile'], 'education'),
                 tryUploadFile(files['workExperienceFile'], 'work'),
                 tryUploadFile(files['cvFile'], 'cv'),
                 tryUploadFile(files['insuranceFile'], 'insurance'),
             ]);
-            await tryUploadFile(files['behaviourAnalystFile'], 'certifications');
 
             // --- Step 2: Insert into DB via service-role API ---
             setStep('saving');
@@ -111,6 +112,7 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
+                    title: formData.title,
                     first_name: formData.firstName,
                     surname: formData.surname,
                     date_of_birth: formData.dateOfBirth,
@@ -126,18 +128,15 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
 
                     current_rbt: formData.currentRBT ?? false,
                     rbt_certification_no: formData.rbtCertificationNo,
-                    current_ibt: formData.currentIBT ?? false,
-                    ibt_certification_no: formData.ibtCertificationNo,
+                    behaviour_analyst: formData.behaviourAnalyst ?? false,
+                    behaviour_analyst_file_name: behaviourAnalystPath,
                     expired_rbt: formData.expiredRBT ?? false,
                     expired_rbt_file_name: expiredRbtPath,
-                    voluntary_inactive_rbt: formData.voluntaryInactiveRBT ?? false,
-                    voluntary_inactive_rbt_certification_no: formData.voluntaryInactiveRBTCertificationNo,
-                    voluntary_inactive_rbt_reactivation_date: formData.voluntaryInactiveRBTReactivationDate,
-                    expired_ibt: formData.expiredIBT ?? false,
-                    expired_ibt_file_name: expiredIbtPath,
-                    practicing_behavior_therapist: formData.practicingBehaviorTherapist ?? false,
+                    expired_ba: formData.expiredBA ?? false,
+                    expired_ba_file_name: expiredBaPath,
                     other_aba_qualifications: formData.otherABAQualifications ?? false,
-                    behaviour_analyst: formData.behaviourAnalyst ?? false,
+                    supervisor_name: formData.supervisorName,
+                    supervisor_email: formData.supervisorEmail,
 
                     institution: formData.institution,
                     period_of_education: formData.periodOfEducation,
@@ -234,7 +233,7 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
             <div className="bg-blue-50 border border-blue-100 rounded-lg p-6 space-y-4 text-sm text-gray-700">
                 <div>
                     <span className="font-semibold block text-gray-900">Name:</span>
-                    {formData.firstName} {formData.surname}
+                    {formData.title} {formData.firstName} {formData.surname}
                 </div>
                 <div>
                     <span className="font-semibold block text-gray-900">Email:</span>

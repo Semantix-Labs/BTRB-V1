@@ -9,6 +9,14 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
+    // Supervisor details are only for RBT-SL applicants (no analyst category) and are shown publicly
+    const isAnalyst = Boolean(body.behaviour_analyst || body.expired_ba)
+    const supervisorName = isAnalyst ? null : (String(body.supervisor_name ?? '').trim().slice(0, 200) || null)
+    const supervisorEmail = isAnalyst ? null : (String(body.supervisor_email ?? '').trim().toLowerCase().slice(0, 254) || null)
+    if (supervisorEmail && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(supervisorEmail)) {
+        return NextResponse.json({ error: 'Please enter a valid email address for your supervising Behaviour Analyst.' }, { status: 400 })
+    }
+
     // Anon client — RLS policy "anon_can_submit_application" must allow INSERT
     const db = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,6 +26,7 @@ export async function POST(req: NextRequest) {
     const { error } = await db.from('therapist_applications').insert([{
         review_status: 'pending',
 
+        title: body.title,
         first_name: body.first_name,
         surname: body.surname,
         date_of_birth: body.date_of_birth,
@@ -33,18 +42,15 @@ export async function POST(req: NextRequest) {
 
         current_rbt: body.current_rbt ?? false,
         rbt_certification_no: body.rbt_certification_no,
-        current_ibt: body.current_ibt ?? false,
-        ibt_certification_no: body.ibt_certification_no,
+        behaviour_analyst: body.behaviour_analyst ?? false,
+        behaviour_analyst_file_name: body.behaviour_analyst_file_name,
         expired_rbt: body.expired_rbt ?? false,
         expired_rbt_file_name: body.expired_rbt_file_name,
-        voluntary_inactive_rbt: body.voluntary_inactive_rbt ?? false,
-        voluntary_inactive_rbt_certification_no: body.voluntary_inactive_rbt_certification_no,
-        voluntary_inactive_rbt_reactivation_date: body.voluntary_inactive_rbt_reactivation_date,
-        expired_ibt: body.expired_ibt ?? false,
-        expired_ibt_file_name: body.expired_ibt_file_name,
-        practicing_behavior_therapist: body.practicing_behavior_therapist ?? false,
+        expired_ba: body.expired_ba ?? false,
+        expired_ba_file_name: body.expired_ba_file_name,
         other_aba_qualifications: body.other_aba_qualifications ?? false,
-        behaviour_analyst: body.behaviour_analyst ?? false,
+        supervisor_name: supervisorName,
+        supervisor_email: supervisorEmail,
 
         institution: body.institution,
         period_of_education: body.period_of_education,
@@ -82,11 +88,11 @@ export async function POST(req: NextRequest) {
 
 function getSpecialization(body: Record<string, unknown>) {
     const specs: string[] = []
-    if (body.current_rbt) specs.push('RBT')
-    if (body.current_ibt) specs.push('IBT')
-    if (body.practicing_behavior_therapist) specs.push('Behavior Therapist')
-    if (body.behaviour_analyst) specs.push('Behavior Analyst')
-    if (body.other_aba_qualifications) specs.push('Other ABA')
+    if (body.current_rbt) specs.push('Currently Certified Behaviour Therapist')
+    if (body.behaviour_analyst) specs.push('Currently Certified Behaviour Analyst')
+    if (body.expired_rbt) specs.push('Previously Certified Behaviour Therapist')
+    if (body.expired_ba) specs.push('Previously Certified Behaviour Analyst')
+    if (body.other_aba_qualifications) specs.push('Other')
     return specs.join(', ') || 'Not specified'
 }
 
@@ -100,7 +106,7 @@ async function notifyAdmin(body: Record<string, any>) {
         return
     }
 
-    const fullName = `${body.first_name} ${body.surname}`
+    const fullName = [body.title, body.first_name, body.surname].filter(Boolean).join(' ')
     const reviewUrl = 'https://barb.lk/admin/applications'
 
     try {

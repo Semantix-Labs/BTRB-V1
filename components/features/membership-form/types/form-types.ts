@@ -1,5 +1,6 @@
 export interface ApplicationFormData {
     // Personal Information
+    title?: string;
     firstName?: string;
     surname?: string;
     dateOfBirth?: string;
@@ -14,20 +15,17 @@ export interface ApplicationFormData {
     nicBackFileName?: string; // NIC Back file name field
 
     // Criteria Selection
-    currentRBT?: boolean;
+    currentRBT?: boolean; // Currently Certified Behaviour Therapist
     rbtCertificationNo?: string;
-    currentIBT?: boolean;
-    ibtCertificationNo?: string;
-    expiredRBT?: boolean;
+    behaviourAnalyst?: boolean; // Currently Certified Behaviour Analyst / Assistant
+    behaviourAnalystFileName?: string;
+    expiredRBT?: boolean; // Previously Certified Behaviour Therapist
     expiredRBTFileName?: string;
-    voluntaryInactiveRBT?: boolean;
-    voluntaryInactiveRBTCertificationNo?: string;
-    voluntaryInactiveRBTReactivationDate?: string;
-    expiredIBT?: boolean;
-    expiredIBTFileName?: string;
-    practicingBehaviorTherapist?: boolean;
-    otherABAQualifications?: boolean;
-    behaviourAnalyst?: boolean;
+    expiredBA?: boolean; // Previously Certified Behaviour Analyst
+    expiredBAFileName?: string;
+    otherABAQualifications?: boolean; // Other
+    supervisorName?: string; // Supervising Behaviour Analyst — RBT-SL applicants only
+    supervisorEmail?: string;
 
 
     // Additional Information

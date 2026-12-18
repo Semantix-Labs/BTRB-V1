@@ -2,10 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAuthClient, getToken } from '@/lib/supabase/admin-client'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+// RBA → Registered Behaviour Analyst – SL; RBT → Registered Behaviour Therapist – SL (all other categories)
 function credentialPrefix(app: Record<string, unknown>): string {
-    if (app.behaviour_analyst) return 'RBA'
-    if (app.current_ibt || app.expired_ibt) return 'IBT'
-    return 'RBT' // covers current_rbt, expired_rbt, voluntary_inactive_rbt, practicing_behavior_therapist
+    return app.behaviour_analyst || app.expired_ba ? 'RBA' : 'RBT'
 }
 
 async function generateRegistrationNumber(
@@ -89,6 +88,7 @@ export async function PUT(
                 .insert({
                     application_id: id,
                     registration_number,
+                    title: app.title,
                     first_name: app.first_name,
                     surname: app.surname,
                     email: app.email,
@@ -98,6 +98,8 @@ export async function PUT(
                     city: app.city,
                     post_code: app.post_code,
                     designation: app.designation,
+                    supervisor_name: app.supervisor_name,
+                    supervisor_email: app.supervisor_email,
                     status: 'authorized_active',
                     directory_visible: true,
                 })

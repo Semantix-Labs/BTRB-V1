@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button";
 export interface Therapist {
     id: string;
     full_name: string;
+    title: string | null;
     designation: string | null;
+    supervisor_name: string | null;
+    supervisor_email: string | null;
     registration_number: string | null;
     work_place_address: string | null;
     city: string | null;
@@ -14,6 +17,13 @@ export interface Therapist {
 }
 
 export function TherapistCard({ therapist }: { therapist: Therapist }) {
+    // Registration numbers are RBA-### (analysts) or RBT-### (therapists); older IBT-### also count as RBT-SL
+    const isRBA = therapist.registration_number?.startsWith('RBA-') ?? false;
+    const isRBT = Boolean(therapist.registration_number) && !isRBA;
+    const professionalDesignation = isRBA
+        ? 'Registered Behaviour Analyst – SL (RBA-SL)'
+        : isRBT ? 'Registered Behaviour Therapist – SL (RBT-SL)' : null;
+
     // Determine badge text and color based on status
     let badgeText = "Unknown Status";
     let badgeColorClass = "bg-gray-100 text-gray-800 border-gray-300";
@@ -59,12 +69,29 @@ export function TherapistCard({ therapist }: { therapist: Therapist }) {
 
                 <div className="mt-4 mb-6">
                     <h3 className="text-xl font-bold text-[var(--color-primary)] flex items-center gap-2">
-                        {therapist.full_name}
+                        {[therapist.title, therapist.full_name].filter(Boolean).join(' ')}
                         <BadgeCheck className="w-5 h-5 text-[var(--color-secondary)]" />
                     </h3>
-                    <p className="text-[var(--color-secondary)] font-medium text-sm mb-1">{therapist.designation}</p>
+                    {professionalDesignation && (
+                        <p className="text-[var(--color-secondary)] font-semibold text-sm mb-1">{professionalDesignation}</p>
+                    )}
+                    {therapist.designation && (
+                        <p className="text-gray-600 text-sm mb-1">{therapist.designation}</p>
+                    )}
                     {therapist.registration_number && (
                         <p className="text-xs text-gray-400 font-mono mb-4">Reg: {therapist.registration_number}</p>
+                    )}
+
+                    {isRBT && therapist.supervisor_name && (
+                        <div className="text-sm bg-gray-50 border border-gray-100 rounded-lg p-3 mb-3">
+                            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Supervising Behaviour Analyst</p>
+                            <p className="text-gray-700">{therapist.supervisor_name}</p>
+                            {therapist.supervisor_email && (
+                                <a href={`mailto:${therapist.supervisor_email}`} className="text-[var(--color-primary)] hover:underline break-all">
+                                    {therapist.supervisor_email}
+                                </a>
+                            )}
+                        </div>
                     )}
 
                     {therapist.work_place_address && (

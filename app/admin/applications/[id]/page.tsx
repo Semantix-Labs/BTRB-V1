@@ -17,6 +17,7 @@ interface Application {
     submitted_at: string;
 
     // Personal
+    title: string | null;
     first_name: string;
     surname: string;
     date_of_birth: string;
@@ -45,6 +46,11 @@ interface Application {
     practicing_behavior_therapist: boolean;
     other_aba_qualifications: boolean;
     behaviour_analyst: boolean;
+    behaviour_analyst_file_name: string | null;
+    expired_ba: boolean;
+    expired_ba_file_name: string | null;
+    supervisor_name: string | null;
+    supervisor_email: string | null;
 
     // Education
     institution: string;
@@ -254,7 +260,7 @@ export default function ApplicationDetailPage() {
                     <Link href="/admin" className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-3">
                         <ArrowLeft className="w-4 h-4" /> Back to applications
                     </Link>
-                    <h1 className="text-2xl font-bold text-gray-900">{app.first_name} {app.surname}</h1>
+                    <h1 className="text-2xl font-bold text-gray-900">{[app.title, app.first_name, app.surname].filter(Boolean).join(' ')}</h1>
                     <p className="text-gray-500 text-sm mt-1">
                         {app.email} · Submitted {new Date(app.submitted_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
@@ -304,16 +310,20 @@ export default function ApplicationDetailPage() {
                             <ShieldCheck className="w-4 h-4 text-gray-400" /> Certification Criteria
                         </h2>
                         <div className="flex flex-wrap gap-2 mb-3">
-                            <BoolBadge label="Current RBT" value={app.current_rbt} />
+                            <BoolBadge label="Currently Certified Behaviour Therapist" value={app.current_rbt} />
+                            <BoolBadge label="Currently Certified Behaviour Analyst" value={app.behaviour_analyst} />
+                            <BoolBadge label="Previously Certified Behaviour Therapist" value={app.expired_rbt} />
+                            <BoolBadge label="Previously Certified Behaviour Analyst" value={app.expired_ba} />
+                            <BoolBadge label="Other" value={app.other_aba_qualifications} />
+                            {/* Legacy categories — only on applications submitted before Dec 2026 */}
                             <BoolBadge label="Current IBT" value={app.current_ibt} />
-                            <BoolBadge label="Expired RBT" value={app.expired_rbt} />
                             <BoolBadge label="Expired IBT" value={app.expired_ibt} />
                             <BoolBadge label="Voluntary Inactive RBT" value={app.voluntary_inactive_rbt} />
                             <BoolBadge label="Practicing Behaviour Therapist" value={app.practicing_behavior_therapist} />
-                            <BoolBadge label="Behaviour Analyst" value={app.behaviour_analyst} />
-                            <BoolBadge label="Other ABA Qualifications" value={app.other_aba_qualifications} />
                         </div>
                         <Field label="RBT Certification No." value={app.rbt_certification_no} />
+                        <Field label="Supervising Behaviour Analyst" value={app.supervisor_name} />
+                        <Field label="Supervisor Email" value={app.supervisor_email} />
                         <Field label="IBT Certification No." value={app.ibt_certification_no} />
                         <Field label="Voluntary Inactive RBT Cert. No." value={app.voluntary_inactive_rbt_certification_no} />
                         <Field label="Voluntary Inactive RBT Reactivation Date" value={app.voluntary_inactive_rbt_reactivation_date} />
@@ -425,8 +435,12 @@ export default function ApplicationDetailPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
                     <AttachmentLink label="NIC / Passport — Front" url={urls['nic_front_file_name']} fileName={app.nic_front_file_name} />
                     <AttachmentLink label="NIC / Passport — Back" url={urls['nic_back_file_name']} fileName={app.nic_back_file_name} />
-                    <AttachmentLink label="Expired RBT Certificate" url={urls['expired_rbt_file_name']} fileName={app.expired_rbt_file_name} />
-                    <AttachmentLink label="Expired IBT Certificate" url={urls['expired_ibt_file_name']} fileName={app.expired_ibt_file_name} />
+                    <AttachmentLink label="Current Behaviour Analyst Certificate" url={urls['behaviour_analyst_file_name']} fileName={app.behaviour_analyst_file_name} />
+                    <AttachmentLink label="Previous Behaviour Therapist Certificate" url={urls['expired_rbt_file_name']} fileName={app.expired_rbt_file_name} />
+                    <AttachmentLink label="Previous Behaviour Analyst Certificate" url={urls['expired_ba_file_name']} fileName={app.expired_ba_file_name} />
+                    {app.expired_ibt_file_name && (
+                        <AttachmentLink label="Expired IBT Certificate (legacy)" url={urls['expired_ibt_file_name']} fileName={app.expired_ibt_file_name} />
+                    )}
                     <AttachmentLink label="Education Document" url={urls['education_file_name']} fileName={app.education_file_name} />
                     <AttachmentLink label="Work Experience Document" url={urls['work_experience_file_name']} fileName={app.work_experience_file_name} />
                     <AttachmentLink label="CV / Resume" url={urls['cv_file_name']} fileName={app.cv_file_name} />

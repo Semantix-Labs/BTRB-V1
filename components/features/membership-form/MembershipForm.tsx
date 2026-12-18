@@ -29,6 +29,7 @@ export function MembershipForm() {
     const validateStep = () => {
         if (step === 1) {
             return (
+                formData.title &&
                 formData.firstName?.trim() &&
                 formData.surname?.trim() &&
                 formData.dateOfBirth?.trim() &&

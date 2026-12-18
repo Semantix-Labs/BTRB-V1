@@ -6,6 +6,8 @@ const FILE_FIELDS = [
     'nic_back_file_name',
     'expired_rbt_file_name',
     'expired_ibt_file_name',
+    'expired_ba_file_name',
+    'behaviour_analyst_file_name',
     'education_file_name',
     'work_experience_file_name',
     'cv_file_name',

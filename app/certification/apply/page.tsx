@@ -34,12 +34,12 @@ export default function ApplyPage() {
                     <div className="flex items-start gap-3 w-full">
                         <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                         <div>
-                            <p className="font-bold text-amber-900 mb-1">Application Fee Notice</p>
+                            <p className="font-bold text-amber-900 mb-1">Application Fee and Membership Fee Notice</p>
                             <p className="text-sm text-amber-800 leading-relaxed">
-                                A non-refundable application processing fee of <strong>LKR 5,000</strong> is required for all applications. Payment must be deposited into the BARB bank account and proof of payment attached to the application. Bank details will be provided upon request.
+                                A non-refundable application processing fee is required for all applications: <strong>LKR 5,000</strong> for Sri Lankan residents and <strong>LKR 10,000</strong> for Sri Lankans living abroad. Payment must be deposited into the BARB bank account and proof of payment attached to the application. Bank details will be provided upon request.
                             </p>
                             <p className="text-sm text-amber-800 leading-relaxed mt-2">
-                                The LKR 5,000 fee covers both the application processing fee and the first year&apos;s annual membership fee. The annual membership fee thereafter is <strong>LKR 5,000</strong>.
+                                This fee covers both the application processing fee and the first year&apos;s annual membership. Subsequent annual membership fees are <strong>LKR 5,000</strong> for Sri Lankan residents and <strong>LKR 10,000</strong> for Sri Lankans living abroad.
                             </p>
                         </div>
                     </div>

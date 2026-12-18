@@ -1,5 +1,5 @@
-import { MapPin, BadgeCheck, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MapPin, BadgeCheck } from "lucide-react";
+import { ContactTherapistButton } from "./ContactTherapistButton";
 
 export interface Therapist {
     id: string;
@@ -16,6 +16,7 @@ export interface Therapist {
 }
 
 export function TherapistCard({ therapist }: { therapist: Therapist }) {
+    const displayName = [therapist.title, therapist.full_name].filter(Boolean).join(' ');
     // Registration numbers are RBA-### (analysts) or RBT-### (therapists); older IBT-### also count as RBT-SL
     const isRBA = therapist.registration_number?.startsWith('RBA-') ?? false;
     const isRBT = Boolean(therapist.registration_number) && !isRBA;
@@ -68,7 +69,7 @@ export function TherapistCard({ therapist }: { therapist: Therapist }) {
 
                 <div className="mt-4 mb-6">
                     <h3 className="text-xl font-bold text-[var(--color-primary)] flex items-center gap-2">
-                        {[therapist.title, therapist.full_name].filter(Boolean).join(' ')}
+                        {displayName}
                         <BadgeCheck className="w-5 h-5 text-[var(--color-secondary)]" />
                     </h3>
                     {professionalDesignation && (
@@ -110,12 +111,7 @@ export function TherapistCard({ therapist }: { therapist: Therapist }) {
 
             {/* Footer / Actions */}
             <div className="p-6 border-t border-gray-50 mt-auto bg-gray-50/50">
-                <Button className="w-full bg-white border border-gray-200 text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] hover:border-blue-100 transition-colors shadow-sm" asChild>
-                    <a href={`mailto:contact@btrb.lk?subject=Inquiry for ${therapist.full_name}`}>
-                        <Mail className="w-4 h-4 mr-2 text-[var(--color-secondary)]" />
-                        Contact Therapist
-                    </a>
-                </Button>
+                <ContactTherapistButton therapistId={therapist.id} therapistName={displayName} />
             </div>
         </div>
     );

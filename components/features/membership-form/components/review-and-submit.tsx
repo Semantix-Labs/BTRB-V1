@@ -20,15 +20,18 @@ const STEP_LABELS: Record<Step, string> = {
 };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
-// Must match every `accept` on the form's file inputs: images (NIC), PDF and Word documents
-const ALLOWED_TYPES = /^(image\/.+|application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/;
-const ALLOWED_EXTENSIONS = /\.(pdf|doc|docx|jpe?g|png|gif|webp|heic)$/i; // some browsers send an empty file.type
+// PDF and images only (no Word files, for staff safety). Must match every `accept` on the form's file inputs.
+// The extension decides what opens the file on an admin's computer, so it must always match.
+const ALLOWED_TYPES = /^(application\/pdf|image\/(jpeg|png|gif|webp|heic|heif))$/;
+const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|gif|webp|heic|heif)$/i;
+const isAllowedFile = (file: Pick<File, 'name' | 'type'>) =>
+    ALLOWED_EXTENSIONS.test(file.name) && (file.type === '' || ALLOWED_TYPES.test(file.type)); // some browsers send an empty file.type
 
 // Returns the storage path, or throws with a message the applicant can act on.
 async function uploadFile(file: File | undefined, folder: string): Promise<string | null> {
     if (!file) return null;
-    if (!ALLOWED_TYPES.test(file.type) && !ALLOWED_EXTENSIONS.test(file.name)) {
-        throw new Error(`"${file.name}" is not a supported file type (use PDF, Word or an image)`);
+    if (!isAllowedFile(file)) {
+        throw new Error(`"${file.name}" is not a supported file type (use PDF, JPG or PNG)`);
     }
     // Sanitize filename — Supabase Storage rejects keys with spaces or special chars
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');

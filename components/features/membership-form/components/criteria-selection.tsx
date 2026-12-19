@@ -7,7 +7,7 @@ import React from 'react'
 
 type FileKey = 'behaviourAnalystFile' | 'expiredRBTFile' | 'expiredBAFile'
 
-const ALLOWED_TYPES = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 
 export function CriteriaSelection({ formData, updateFormData }: ComponentProps) {
     const handleCheck = (checked: boolean, name: keyof ApplicationFormData) => {
@@ -22,7 +22,7 @@ export function CriteriaSelection({ formData, updateFormData }: ComponentProps) 
         const file = e.target.files?.[0]
         if (!file) return
         if (!ALLOWED_TYPES.includes(file.type)) {
-            alert('Please upload only PDF or DOC/DOCX files.')
+            alert('Please upload a PDF, JPG or PNG file.')
             e.target.value = ''
             return
         }
@@ -42,7 +42,7 @@ export function CriteriaSelection({ formData, updateFormData }: ComponentProps) 
             <input
                 type="file"
                 id={`${key}Upload`}
-                accept=".pdf,.doc,.docx"
+                accept=".pdf,.jpg,.jpeg,.png"
                 onChange={(e) => handleFileChange(e, key)}
                 className="hidden"
             />

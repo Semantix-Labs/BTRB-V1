@@ -79,7 +79,7 @@ export function AdditionalInfo({ formData, updateFormData }: ComponentProps) {
                     <input
                         type="file"
                         id="educationFileUpload"
-                        accept=".pdf,.doc,.docx"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         onChange={(e) => handleFileChange(e, 'education')}
                         className="hidden"
                     />
@@ -157,7 +157,7 @@ export function AdditionalInfo({ formData, updateFormData }: ComponentProps) {
                     <input
                         type="file"
                         id="workExperienceFileUpload"
-                        accept=".pdf,.doc,.docx"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         onChange={(e) => handleFileChange(e, 'workExperience')}
                         className="hidden"
                     />
@@ -177,7 +177,7 @@ export function AdditionalInfo({ formData, updateFormData }: ComponentProps) {
                     <input
                         type="file"
                         id="cvFileUpload"
-                        accept=".pdf,.doc,.docx"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         onChange={(e) => handleFileChange(e, 'cv')}
                         className="hidden"
                     />
@@ -197,7 +197,7 @@ export function AdditionalInfo({ formData, updateFormData }: ComponentProps) {
                     <input
                         type="file"
                         id="insuranceFileUpload"
-                        accept=".pdf,.doc,.docx"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         onChange={(e) => handleFileChange(e, 'insurance')}
                         className="hidden"
                     />

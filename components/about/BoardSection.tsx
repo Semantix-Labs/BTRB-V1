@@ -65,19 +65,19 @@ const advisoryCommittee: Member[] = [
     { id: "advisory-6", name: "To be announced", role: "Advisory Committee Member", bio: [], visible: true },
 ];
 
-function MemberCard({ member }: { member: Member }) {
+function MemberCard({ member, compact }: { member: Member; compact?: boolean }) {
     return (
-        <div className="group p-8 rounded-2xl border border-gray-100 bg-white hover:border-[var(--color-primary)]/20 hover:shadow-xl transition-all duration-300 flex flex-col h-full">
-            <div className="flex flex-col items-center text-center mb-6 min-h-[230px]">
-                <div className="w-24 h-24 rounded-full bg-gray-50 border-4 border-white shadow-md flex items-center justify-center text-gray-400 group-hover:border-[var(--color-secondary)] transition-colors mb-4 overflow-hidden relative">
+        <div className={`group ${compact ? "p-4" : "p-8"} rounded-2xl border border-gray-100 bg-white hover:border-[var(--color-primary)]/20 hover:shadow-xl transition-all duration-300 flex flex-col h-full`}>
+            <div className={`flex flex-col items-center text-center ${compact ? "" : "mb-6 md:min-h-[230px]"}`}>
+                <div className={`${compact ? "w-16 h-16 mb-3" : "w-24 h-24 mb-4"} rounded-full bg-gray-50 border-4 border-white shadow-md flex items-center justify-center text-gray-400 group-hover:border-[var(--color-secondary)] transition-colors overflow-hidden relative`}>
                     {member.image ? (
                         <Image src={member.image} alt={member.name} fill className={member.imageClassName || "object-cover"} />
                     ) : (
-                        <User className="w-10 h-10" />
+                        <User className={compact ? "w-7 h-7" : "w-10 h-10"} />
                     )}
                 </div>
-                <h4 className="font-bold text-xl text-[var(--color-primary)] mb-1">{member.name}</h4>
-                <p className="text-sm font-bold uppercase tracking-wide text-[var(--color-secondary)] mb-2">{member.role}</p>
+                <h4 className={`font-bold ${compact ? "text-base" : "text-xl"} text-[var(--color-primary)] mb-1`}>{member.name}</h4>
+                <p className={`${compact ? "text-[11px]" : "text-sm mb-2"} font-bold uppercase tracking-wide text-[var(--color-secondary)]`}>{member.role}</p>
                 {member.credentials && (
                     <div className="bg-blue-50 px-3 py-1 rounded-full mt-auto">
                         <p className="text-[10px] font-semibold text-blue-800 uppercase tracking-tight text-center leading-tight">
@@ -99,15 +99,15 @@ function MemberCard({ member }: { member: Member }) {
     );
 }
 
-function MemberGroup({ heading, members }: { heading: string; members: Member[] }) {
+function MemberGroup({ heading, members, compact }: { heading: string; members: Member[]; compact?: boolean }) {
     const visibleMembers = members.filter((m) => m.visible !== false);
     if (visibleMembers.length === 0) return null;
     return (
         <div className="mb-16 last:mb-0">
             <h3 className="text-2xl font-bold font-heading text-[var(--color-primary)] text-center mb-8">{heading}</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className={compact ? "grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"}>
                 {visibleMembers.map((member) => (
-                    <MemberCard key={member.id} member={member} />
+                    <MemberCard key={member.id} member={member} compact={compact} />
                 ))}
             </div>
         </div>
@@ -126,7 +126,7 @@ export function BoardSection() {
                 </div>
 
                 <MemberGroup heading="Board of Directors" members={boardOfDirectors} />
-                {SHOW_ADVISORY_COMMITTEE && <MemberGroup heading="Advisory Committee" members={advisoryCommittee} />}
+                {SHOW_ADVISORY_COMMITTEE && <MemberGroup heading="Advisory Committee" members={advisoryCommittee} compact />}
             </div>
         </section>
     );

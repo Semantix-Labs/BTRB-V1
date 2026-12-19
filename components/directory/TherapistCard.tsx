@@ -21,8 +21,8 @@ export function TherapistCard({ therapist }: { therapist: Therapist }) {
     const isRBA = therapist.registration_number?.startsWith('RBA-') ?? false;
     const isRBT = Boolean(therapist.registration_number) && !isRBA;
     const professionalDesignation = isRBA
-        ? 'Registered Behaviour Analyst – SL (RBA-SL)'
-        : isRBT ? 'Registered Behaviour Therapist – SL (RBT-SL)' : null;
+        ? { label: 'Registered Behaviour Analyst – SL', abbr: 'RBA-SL' }
+        : isRBT ? { label: 'Registered Behaviour Therapist – SL', abbr: 'RBT-SL' } : null;
 
     // Determine badge text and color based on status
     let badgeText = "Unknown Status";
@@ -73,7 +73,10 @@ export function TherapistCard({ therapist }: { therapist: Therapist }) {
                         <BadgeCheck className="w-5 h-5 text-[var(--color-secondary)]" />
                     </h3>
                     {professionalDesignation && (
-                        <p className="text-[var(--color-secondary)] font-semibold text-sm mb-1">{professionalDesignation}</p>
+                        <p className="text-[var(--color-secondary)] font-semibold text-sm mb-1">
+                            {professionalDesignation.label}{' '}
+                            <span className="whitespace-nowrap">({professionalDesignation.abbr})</span>
+                        </p>
                     )}
                     {therapist.designation && (
                         <p className="text-gray-600 text-sm mb-1">{therapist.designation}</p>

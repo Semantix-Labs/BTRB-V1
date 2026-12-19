@@ -3,6 +3,7 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Button } from '../ui/button';
 import type { ComponentProps } from '../types/form-types';
+import { RESIDENCE_LABELS, type Residence } from '@/lib/fees';
 
 function DateOfBirthInput({
     value,
@@ -109,6 +110,7 @@ function DateOfBirthInput({
 }
 
 const TITLES = ['Mr.', 'Mrs.', 'Miss', 'Ms.', 'Dr.'];
+const RESIDENCES = Object.entries(RESIDENCE_LABELS) as [Residence, string][];
 
 export function PersonalInfo({ formData, updateFormData }: ComponentProps) {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -208,6 +210,27 @@ export function PersonalInfo({ formData, updateFormData }: ComponentProps) {
                         required
                     />
                 </div>
+                <fieldset>
+                    <legend className="text-sm font-medium leading-none mb-2">
+                        Where do you currently live? <span className="text-red-500">*</span>
+                    </legend>
+                    <div className="flex gap-6">
+                        {RESIDENCES.map(([value, label]) => (
+                            <label key={value} className="flex items-center gap-2 text-sm cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="currentResidence"
+                                    value={value}
+                                    checked={formData.currentResidence === value}
+                                    onChange={() => updateFormData({ currentResidence: value })}
+                                    required
+                                    className="h-4 w-4 accent-[var(--color-primary)]"
+                                />
+                                {label}
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
                 <div>
                     <Label htmlFor="phone">Phone <span className="text-red-500">*</span></Label>
                     <Input

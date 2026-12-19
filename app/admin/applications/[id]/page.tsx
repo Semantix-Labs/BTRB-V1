@@ -7,10 +7,11 @@ import {
     Loader2, CheckCircle2, XCircle, ArrowLeft,
     User, MapPin, Phone, Mail, Briefcase, GraduationCap,
     FileText, ShieldCheck, Clock, MessageSquare, Send,
-    Paperclip, Download, FileX, ClipboardCheck,
+    Paperclip, Download, FileX, ClipboardCheck, Banknote,
 } from 'lucide-react';
 import Link from 'next/link';
 import { AttachmentPreview } from './AttachmentPreview';
+import { APPLICATION_FEE, RESIDENCE_LABELS, type Residence } from '@/lib/fees';
 
 interface Application {
     id: string;
@@ -72,6 +73,12 @@ interface Application {
 
     // Agreements
     resident: boolean;
+
+    // Payment
+    current_residence: 'sri_lanka' | 'abroad' | null;
+    payment_requested_at: string | null;
+    payment_proof_file_name: string | null;
+    payment_proof_uploaded_at: string | null;
     agree_objectives: boolean;
     agree_maintenance: boolean;
     agree_license: boolean;
@@ -180,6 +187,8 @@ export default function ApplicationDetailPage() {
     const [comments, setComments] = useState<Comment[]>([]);
     const [newComment, setNewComment] = useState('');
     const [commentLoading, setCommentLoading] = useState(false);
+    const [paymentFee, setPaymentFee] = useState<Residence | ''>('');
+    const [paymentLoading, setPaymentLoading] = useState(false);
 
     useEffect(() => {
         const load = async () => {
@@ -194,7 +203,10 @@ export default function ApplicationDetailPage() {
             ]);
 
             const appJson = await appRes.json();
-            if (appRes.ok) setApp(appJson.data);
+            if (appRes.ok) {
+                setApp(appJson.data);
+                setPaymentFee(appJson.data.current_residence ?? '');
+            }
             else setError(appJson.error ?? 'Failed to load application');
 
             const commentsJson = await commentsRes.json();
@@ -229,6 +241,26 @@ export default function ApplicationDetailPage() {
             setSuccessMsg(msg);
             setApp((prev) => prev ? { ...prev, review_status: newStatus } : prev);
         }
+    };
+
+    const handleRequestPayment = async () => {
+        if (!paymentFee) return;
+        setPaymentLoading(true);
+        setError('');
+        const res = await fetch(`/api/admin/applications/${id}/payment-request`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fee: paymentFee }),
+        });
+        const json = await res.json().catch(() => ({}));
+        setPaymentLoading(false);
+        if (!res.ok) {
+            setError(json.error ?? 'Could not send the payment request');
+            return;
+        }
+        setSuccessMsg(`Payment request (${APPLICATION_FEE[paymentFee]}) emailed to ${app?.email}.`);
+        setApp((prev) => prev ? { ...prev, payment_requested_at: json.requested_at } : prev);
+        if (json.comment) setComments((prev) => [...prev, json.comment]);
     };
 
     const handleAddComment = async () => {
@@ -310,6 +342,7 @@ export default function ApplicationDetailPage() {
                         <Field label="Address" value={app.address_line} />
                         <Field label="City" value={app.city} />
                         <Field label="Post Code" value={app.post_code} />
+                        <Field label="Currently Lives In" value={app.current_residence ? RESIDENCE_LABELS[app.current_residence] : 'Not asked (older application)'} />
                     </section>
 
                     {/* Certification criteria */}
@@ -422,6 +455,57 @@ export default function ApplicationDetailPage() {
                         )}
                     </section>
 
+                    {/* Proof of payment */}
+                    <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+                        <h2 className="font-semibold text-gray-800 flex items-center gap-2 mb-3">
+                            <Banknote className="w-4 h-4 text-gray-400" /> Proof of Payment
+                        </h2>
+                        <div className="text-sm text-gray-600 space-y-1 mb-3">
+                            <p>
+                                Requested:{' '}
+                                <strong>{app.payment_requested_at ? new Date(app.payment_requested_at).toLocaleString() : 'Not yet'}</strong>
+                            </p>
+                            <p>
+                                Receipt:{' '}
+                                <strong className={app.payment_proof_uploaded_at ? 'text-green-700' : ''}>
+                                    {app.payment_proof_uploaded_at
+                                        ? `Uploaded ${new Date(app.payment_proof_uploaded_at).toLocaleString()} (see Attachments)`
+                                        : 'Not received'}
+                                </strong>
+                            </p>
+                        </div>
+                        {isActionable && (
+                            <div className="space-y-2">
+                                <label htmlFor="paymentFee" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">Fee</label>
+                                <select
+                                    id="paymentFee"
+                                    value={paymentFee}
+                                    onChange={(e) => setPaymentFee(e.target.value as Residence | '')}
+                                    className="w-full h-9 rounded-lg border border-gray-200 px-2 text-sm"
+                                >
+                                    <option value="" disabled>Choose the fee…</option>
+                                    <option value="sri_lanka">{APPLICATION_FEE.sri_lanka} — lives in Sri Lanka</option>
+                                    <option value="abroad">{APPLICATION_FEE.abroad} — lives outside Sri Lanka</option>
+                                </select>
+                                {!app.current_residence && (
+                                    <p className="text-xs text-amber-700">Older application: residence wasn&apos;t asked, so choose the fee.</p>
+                                )}
+                                <button
+                                    onClick={handleRequestPayment}
+                                    disabled={!paymentFee || paymentLoading}
+                                    className="w-full h-10 bg-[var(--color-primary)] hover:opacity-90 text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-opacity disabled:opacity-60"
+                                >
+                                    {paymentLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+                                    {app.payment_requested_at ? 'Resend Payment Request' : 'Request Proof of Payment'}
+                                </button>
+                                <p className="text-xs text-gray-400">
+                                    Emails the applicant the fee, bank details and a private upload link.
+                                    {app.payment_requested_at && ' Resending replaces the earlier link.'}
+                                </p>
+                            </div>
+                        )}
+                    </section>
+
                     {/* Contact */}
                     <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
                         <h2 className="font-semibold text-gray-800 flex items-center gap-2 mb-3">
@@ -453,6 +537,7 @@ export default function ApplicationDetailPage() {
                     <AttachmentLink label="Work Experience Document" url={urls['work_experience_file_name']} fileName={app.work_experience_file_name} />
                     <AttachmentLink label="CV / Resume" url={urls['cv_file_name']} fileName={app.cv_file_name} />
                     <AttachmentLink label="Professional Indemnity Insurance" url={urls['insurance_file_name']} fileName={app.insurance_file_name} />
+                    <AttachmentLink label="Proof of Payment" url={urls['payment_proof_file_name']} fileName={app.payment_proof_file_name} />
                 </div>
             </section>
 

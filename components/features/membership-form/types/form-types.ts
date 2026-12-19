@@ -7,6 +7,7 @@ export interface ApplicationFormData {
     addressLine?: string;
     city?: string;
     postCode?: string;
+    currentResidence?: 'sri_lanka' | 'abroad';
     phone?: string;
     phoneOptional?: string; // Optional phone number
     email?: string;

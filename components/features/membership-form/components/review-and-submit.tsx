@@ -5,6 +5,7 @@ import { Button } from '../ui/button';
 import { supabase } from '@/lib/supabase/client';
 import type { ApplicationFormData } from '../types/form-types';
 import { CheckCircle2, AlertCircle, Loader2, Upload, Database, Mail } from 'lucide-react';
+import { RESIDENCE_LABELS } from '@/lib/fees';
 
 const BUCKET = 'application-documents';
 
@@ -120,6 +121,7 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                     address_line: formData.addressLine,
                     city: formData.city,
                     post_code: formData.postCode,
+                    current_residence: formData.currentResidence,
                     phone: formData.phone,
                     phone_optional: formData.phoneOptional,
                     email: formData.email,
@@ -247,6 +249,10 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                 <div>
                     <span className="font-semibold block text-gray-900">Address:</span>
                     {[formData.addressLine, formData.city, formData.postCode].filter(Boolean).join(', ')}
+                </div>
+                <div>
+                    <span className="font-semibold block text-gray-900">Currently lives in:</span>
+                    {formData.currentResidence ? RESIDENCE_LABELS[formData.currentResidence] : '—'}
                 </div>
                 <div>
                     <span className="font-semibold block text-gray-900">Specialization:</span>

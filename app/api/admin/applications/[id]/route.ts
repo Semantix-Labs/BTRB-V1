@@ -12,6 +12,7 @@ const FILE_FIELDS = [
     'work_experience_file_name',
     'cv_file_name',
     'insurance_file_name',
+    'payment_proof_file_name',
 ]
 
 export async function GET(

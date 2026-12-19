@@ -36,6 +36,7 @@ export function MembershipForm() {
                 formData.addressLine?.trim() &&
                 formData.city?.trim() &&
                 formData.postCode?.trim() &&
+                formData.currentResidence &&
                 formData.phone?.trim() &&
                 formData.email?.trim() &&
                 formData.nicOrPassport?.trim()

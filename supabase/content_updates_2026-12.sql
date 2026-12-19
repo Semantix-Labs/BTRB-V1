@@ -40,3 +40,13 @@ select
 from public.therapists
 where directory_visible = true;
 grant select on public.public_directory to anon, authenticated;
+
+-- Proof of payment: where the applicant lives (sets the fee), and the admin's payment request.
+-- payment_token holds a SHA-256 hash of the secret in the emailed upload link, never the link itself.
+alter table public.therapist_applications
+  add column if not exists current_residence text
+    check (current_residence in ('sri_lanka', 'abroad')),              -- LKR 5,000 / LKR 10,000
+  add column if not exists payment_token text,
+  add column if not exists payment_requested_at timestamptz,
+  add column if not exists payment_proof_file_name text,
+  add column if not exists payment_proof_uploaded_at timestamptz;

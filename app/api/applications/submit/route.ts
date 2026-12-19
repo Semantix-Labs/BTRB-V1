@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { isResidence } from '@/lib/fees'
 
 export async function POST(req: NextRequest) {
     const body = await req.json()
@@ -15,6 +16,12 @@ export async function POST(req: NextRequest) {
     const supervisorEmail = isAnalyst ? null : (String(body.supervisor_email ?? '').trim().toLowerCase().slice(0, 254) || null)
     if (supervisorEmail && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(supervisorEmail)) {
         return NextResponse.json({ error: 'Please enter a valid email address for your supervising Behaviour Analyst.' }, { status: 400 })
+    }
+
+    // Decides the application fee (LKR 5,000 in Sri Lanka / LKR 10,000 abroad)
+    const currentResidence = body.current_residence
+    if (!isResidence(currentResidence)) {
+        return NextResponse.json({ error: 'Please tell us where you currently live.' }, { status: 400 })
     }
 
     // Anon client — RLS policy "anon_can_submit_application" must allow INSERT
@@ -33,6 +40,7 @@ export async function POST(req: NextRequest) {
         address_line: body.address_line,
         city: body.city,
         post_code: body.post_code,
+        current_residence: currentResidence,
         phone: body.phone,
         phone_optional: body.phone_optional,
         email: body.email,

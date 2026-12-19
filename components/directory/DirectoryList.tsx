@@ -29,8 +29,10 @@ export async function DirectoryList({
         dbQuery = dbQuery.in('status', ['authorized_active', 'unauthorized_inactive', 'approved_non_certified']);
     }
 
-    if (query) {
-        dbQuery = dbQuery.or(`full_name.ilike.%${query}%,designation.ilike.%${query}%,city.ilike.%${query}%`);
+    // Commas, brackets and quotes are syntax in PostgREST's or() filter; % _ * \ are LIKE wildcards
+    const term = query?.replace(/[,()"%_*\\]/g, ' ').trim();
+    if (term) {
+        dbQuery = dbQuery.or(`full_name.ilike.%${term}%,designation.ilike.%${term}%,city.ilike.%${term}%`);
     }
 
     if (city) {

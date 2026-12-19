@@ -10,6 +10,7 @@ import {
     Paperclip, Download, FileX, ClipboardCheck,
 } from 'lucide-react';
 import Link from 'next/link';
+import { AttachmentPreview } from './AttachmentPreview';
 
 interface Application {
     id: string;
@@ -152,14 +153,17 @@ function AttachmentLink({ label, url, fileName }: { label: string; url?: string;
                     <p className="text-xs text-gray-600 truncate max-w-[220px]">{name}</p>
                 </div>
             </div>
-            <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] border border-[var(--color-primary)]/30 rounded-lg hover:bg-blue-50 transition-colors shrink-0 ml-3"
-            >
-                <Download className="w-3.5 h-3.5" /> View
-            </a>
+            <div className="flex items-center gap-2 shrink-0 ml-3">
+                <AttachmentPreview url={url} name={name ?? label} />
+                <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] border border-[var(--color-primary)]/30 rounded-lg hover:bg-blue-50 transition-colors shrink-0"
+                >
+                    <Download className="w-3.5 h-3.5" /> View
+                </a>
+            </div>
         </div>
     );
 }

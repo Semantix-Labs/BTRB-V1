@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { getTurnstileSiteKey } from '@/lib/turnstile';
 import { ContactForm } from "@/components/contact/ContactForm";
 import { ContactInfo } from "@/components/contact/ContactInfo";
 import { ContactHero } from "@/components/contact/ContactHero";
@@ -8,7 +10,9 @@ export const metadata: Metadata = {
     description: 'Get in touch with the Behaviour Therapy Regulatory Board of Sri Lanka. We are here to answer your questions about certification, training, and ethics.',
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+    await connection(); // read the captcha key when the page is served, not at build time
+
     return (
         <div className="flex flex-col min-h-screen">
             <ContactHero />
@@ -24,7 +28,7 @@ export default function ContactPage() {
 
                         {/* Right Column: Form */}
                         <div className="order-1 lg:order-2">
-                            <ContactForm />
+                            <ContactForm turnstileSiteKey={getTurnstileSiteKey()} />
                         </div>
                     </div>
                 </div>

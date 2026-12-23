@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { escapeHtml } from '@/lib/escape-html'
 import { createClient } from '@supabase/supabase-js'
 import { createAuthClient, getToken } from '@/lib/supabase/admin-client'
 import { APPLICATION_FEE, isResidence } from '@/lib/fees'
@@ -10,10 +11,6 @@ import { hashPaymentToken, newPaymentToken } from '@/lib/payment-token'
 
 const SITE_URL = 'https://barb.lk'
 const OPEN_STATUSES = ['pending', 'under_review', 'in_progress']
-
-function escapeHtml(s: string): string {
-    return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
-}
 
 async function getAdminUser(token: string) {
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)

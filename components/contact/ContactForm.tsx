@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { Turnstile } from "./Turnstile";
 
-export function ContactForm() {
+export function ContactForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -12,10 +13,15 @@ export function ContactForm() {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        const captchaToken = formData.get("cf-turnstile-response");
+        if (turnstileSiteKey && !captchaToken) {
+            setError("Please wait for the security check above to finish, then submit again. If it does not load, email info@barb.lk.");
+            return;
+        }
+
         setLoading(true);
         setError(null);
-
-        const formData = new FormData(e.currentTarget);
 
         // Prepare data for submission
         const data: any = {
@@ -24,7 +30,9 @@ export function ContactForm() {
             phone: formData.get("phone") as string,
             inquiry_type: formData.get("inquiry_type") as string,
             message: formData.get("message") as string,
-            status: 'new'
+            status: 'new',
+            company: formData.get("company"),
+            captcha_token: captchaToken,
         };
 
         // Add donation specific data if applicable
@@ -48,10 +56,10 @@ export function ContactForm() {
 
             setSuccess(true);
             setInquiryType(""); // Reset state
-            e.currentTarget.reset();
         } catch (err: any) {
             console.error("Submission error:", err);
             setError(err.message || "Failed to send message. Please try again.");
+            window.turnstile?.reset(); // each token works only once
         } finally {
             setLoading(false);
         }
@@ -86,6 +94,8 @@ export function ContactForm() {
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Honeypot for bots — hidden from people and screen readers */}
+                <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                 <div className="space-y-2">
                     <label htmlFor="name" className="text-sm font-medium text-gray-700">Full Name *</label>
                     <input
@@ -189,8 +199,10 @@ export function ContactForm() {
                     </label>
                 </div>
 
+                {turnstileSiteKey && <Turnstile siteKey={turnstileSiteKey} />}
+
                 {error && (
-                    <div className="flex items-center gap-2 text-red-600 bg-red-50 p-4 rounded-lg text-sm">
+                    <div role="alert" className="flex items-center gap-2 text-red-600 bg-red-50 p-4 rounded-lg text-sm">
                         <AlertCircle className="w-5 h-5 shrink-0" />
                         {error}
                     </div>

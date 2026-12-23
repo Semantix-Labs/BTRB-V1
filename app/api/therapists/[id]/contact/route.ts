@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { escapeHtml } from '@/lib/escape-html'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 
 // Public endpoint: sends a visitor's enquiry to a listed therapist without revealing their email.
@@ -20,10 +21,6 @@ function isRateLimited(ip: string): boolean {
     const recent = (recentByIp.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS)
     recentByIp.set(ip, [...recent, now])
     return recent.length >= RATE_LIMIT
-}
-
-function escapeHtml(s: string): string {
-    return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

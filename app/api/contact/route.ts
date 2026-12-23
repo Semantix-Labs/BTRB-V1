@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { escapeHtml } from '@/lib/escape-html'
+import { verifyTurnstile } from '@/lib/turnstile'
 
 export async function POST(req: NextRequest) {
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+
+    // Honeypot: real visitors never see or fill this field
+    if (body.company) return NextResponse.json({ success: true })
+
     const { name, email, phone, inquiry_type, message } = body
 
     if (!name || !email || !inquiry_type) {
         return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    }
+
+    if (!(await verifyTurnstile(body.captcha_token))) {
+        return NextResponse.json({ error: 'We could not confirm you are human. Please try again, or email info@barb.lk.' }, { status: 403 })
     }
 
     const supabase = createClient(
@@ -49,27 +60,27 @@ export async function POST(req: NextRequest) {
                         <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px">
                             <tr style="background:#f9fafb">
                                 <td style="padding:10px 14px;font-weight:600;color:#374151;width:140px">Name</td>
-                                <td style="padding:10px 14px;color:#111827">${name}</td>
+                                <td style="padding:10px 14px;color:#111827">${escapeHtml(String(name))}</td>
                             </tr>
                             <tr>
                                 <td style="padding:10px 14px;font-weight:600;color:#374151">Email</td>
-                                <td style="padding:10px 14px;color:#111827"><a href="mailto:${email}" style="color:#1a3a61">${email}</a></td>
+                                <td style="padding:10px 14px;color:#111827"><a href="mailto:${escapeHtml(String(email))}" style="color:#1a3a61">${escapeHtml(String(email))}</a></td>
                             </tr>
                             <tr style="background:#f9fafb">
                                 <td style="padding:10px 14px;font-weight:600;color:#374151">Phone</td>
-                                <td style="padding:10px 14px;color:#111827">${phone || '—'}</td>
+                                <td style="padding:10px 14px;color:#111827">${escapeHtml(String(phone || '—'))}</td>
                             </tr>
                             <tr>
                                 <td style="padding:10px 14px;font-weight:600;color:#374151">Topic</td>
                                 <td style="padding:10px 14px">
-                                    <span style="background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600">${inquiry_type}</span>
+                                    <span style="background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600">${escapeHtml(String(inquiry_type))}</span>
                                 </td>
                             </tr>
                         </table>
 
                         <div style="background:#f9fafb;border-radius:8px;padding:16px;margin-bottom:28px">
                             <p style="font-weight:600;color:#374151;font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.5px">Message</p>
-                            <p style="color:#111827;font-size:14px;line-height:1.7;margin:0;white-space:pre-wrap">${message || '—'}</p>
+                            <p style="color:#111827;font-size:14px;line-height:1.7;margin:0;white-space:pre-wrap">${escapeHtml(String(message || '—'))}</p>
                         </div>
 
                         <a href="https://barb.lk/admin/inquiries" style="display:inline-block;background:#1a3a61;color:#ffffff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600">
@@ -77,7 +88,7 @@ export async function POST(req: NextRequest) {
                         </a>
 
                         <p style="color:#9ca3af;font-size:12px;margin-top:28px">
-                            This is an automated notification from BARB. Reply directly to ${email} to respond.
+                            This is an automated notification from BARB. Reply directly to ${escapeHtml(String(email))} to respond.
                         </p>
                     </div>
                 `,

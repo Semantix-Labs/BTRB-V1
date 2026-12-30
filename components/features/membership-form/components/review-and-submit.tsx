@@ -89,6 +89,7 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                 uploadFile(files['workExperienceFile'], 'work'),
                 uploadFile(files['cvFile'], 'cv'),
                 uploadFile(files['insuranceFile'], 'insurance'),
+                uploadFile(files['paymentProofFile'], 'payment-proofs'),
             ]);
             const failures = results
                 .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
@@ -106,6 +107,7 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                 workExpPath,
                 cvPath,
                 insurancePath,
+                paymentProofPath,
             ] = results.map((r) => (r.status === 'fulfilled' ? r.value : null));
 
             // --- Step 2: Insert into DB via service-role API ---
@@ -154,6 +156,7 @@ export function ReviewAndSubmit({ formData }: { formData: ApplicationFormData })
                     work_experience_file_name: workExpPath,
                     cv_file_name: cvPath,
                     insurance_file_name: insurancePath,
+                    payment_proof_file_name: paymentProofPath,
 
                     resident: formData.resident ?? false,
                     agree_objectives: formData.agreeObjectives ?? false,

@@ -1,5 +1,4 @@
-import { Copy } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { BANK_DETAILS } from "@/lib/bank-details";
 
 export function BankDetailsCard() {
     return (
@@ -11,31 +10,14 @@ export function BankDetailsCard() {
                 <p className="text-sm text-gray-500">Please use the details below to make a direct deposit.</p>
             </div>
 
-            <div className="space-y-6">
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                    <span className="text-gray-500 font-medium text-sm">Account Name</span>
-                    <span className="font-bold text-[var(--color-primary)] text-right">BARB Sri Lanka</span>
-                </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                    <span className="text-gray-500 font-medium text-sm">Account Number</span>
-                    <div className="text-right">
-                        <span className="font-bold text-[var(--color-primary)] block font-mono">1234-5678-9012</span>
+            <dl className="space-y-6">
+                {BANK_DETAILS.map(([label, value]) => (
+                    <div key={label} className="flex justify-between items-center gap-4 py-3 border-b border-gray-100">
+                        <dt className="text-gray-500 font-medium text-sm">{label}</dt>
+                        <dd className="font-bold text-[var(--color-primary)] text-right">{value}</dd>
                     </div>
-                </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                    <span className="text-gray-500 font-medium text-sm">Bank</span>
-                    <span className="font-bold text-[var(--color-primary)] text-right">Commercial Bank</span>
-                </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                    <span className="text-gray-500 font-medium text-sm">Branch</span>
-                    <span className="font-bold text-[var(--color-primary)] text-right">Main Branch, Colombo</span>
-                </div>
-
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
-                    <span className="text-gray-500 font-medium text-sm">Swift Code</span>
-                    <span className="font-bold text-[var(--color-primary)] text-right">COMBALK</span>
-                </div>
-            </div>
+                ))}
+            </dl>
 
             <div className="mt-8 bg-blue-50 p-4 rounded-lg text-sm text-blue-800 text-center">
                 <p>

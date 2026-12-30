@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Alert, AlertDescription } from './ui/alert';
@@ -8,9 +8,20 @@ import { PersonalInfo } from './components/personal-info';
 import { CriteriaSelection } from './components/criteria-selection';
 import { AdditionalInfo } from './components/additional-info';
 import { TermsAndConditions } from './components/terms-and-conditions';
+import { PaymentProof } from './components/payment-proof';
 import { ReviewAndSubmit } from './components/review-and-submit';
 import { OtpVerificationModal } from './components/OtpVerificationModal';
-import type { ApplicationFormData } from './types/form-types';
+import { BANK_DETAILS_READY } from '@/lib/bank-details';
+import type { ApplicationFormData, ComponentProps } from './types/form-types';
+
+const STEPS: ComponentType<ComponentProps>[] = [
+    PersonalInfo,
+    CriteriaSelection,
+    AdditionalInfo,
+    TermsAndConditions,
+    ...(BANK_DETAILS_READY ? [PaymentProof] : []),
+    ReviewAndSubmit,
+];
 
 export function MembershipForm() {
     const [step, setStep] = useState(1);
@@ -25,6 +36,8 @@ export function MembershipForm() {
         setFormData((prev) => ({ ...prev, ...data }));
         setShowError(false);
     };
+
+    const CurrentStep = STEPS[step - 1];
 
     const validateStep = () => {
         if (step === 1) {
@@ -42,6 +55,7 @@ export function MembershipForm() {
                 formData.nicOrPassport?.trim()
             );
         }
+        if (CurrentStep === PaymentProof) return Boolean(formData.files?.paymentProofFile);
         return true;
     };
 
@@ -65,7 +79,9 @@ export function MembershipForm() {
 
     const nextStep = async () => {
         if (!validateStep()) {
-            setErrorMessage('Please fill in all required fields before proceeding.');
+            setErrorMessage(CurrentStep === PaymentProof
+                ? 'Please upload your proof of payment before proceeding.'
+                : 'Please fill in all required fields before proceeding.');
             setShowError(true);
             return;
         }
@@ -105,17 +121,6 @@ export function MembershipForm() {
         await sendOtp();
     };
 
-    const renderStep = () => {
-        switch (step) {
-            case 1: return <PersonalInfo formData={formData} updateFormData={updateFormData} />;
-            case 2: return <CriteriaSelection formData={formData} updateFormData={updateFormData} />;
-            case 3: return <AdditionalInfo formData={formData} updateFormData={updateFormData} />;
-            case 4: return <TermsAndConditions formData={formData} updateFormData={updateFormData} />;
-            case 5: return <ReviewAndSubmit formData={formData} />;
-            default: return null;
-        }
-    };
-
     return (
         <div className="w-full max-w-4xl mx-auto">
             <Card className="border-0 shadow-none">
@@ -130,14 +135,14 @@ export function MembershipForm() {
                             <AlertDescription>{errorMessage}</AlertDescription>
                         </Alert>
                     )}
-                    {renderStep()}
+                    <CurrentStep formData={formData} updateFormData={updateFormData} />
                     <div className="mt-8 flex justify-between">
                         {step > 1 && (
                             <Button onClick={prevStep} variant="outline">
                                 Previous
                             </Button>
                         )}
-                        {step < 5 && (
+                        {step < STEPS.length && (
                             <Button onClick={nextStep} className="ml-auto" disabled={otpLoading}>
                                 {otpLoading ? 'Sending email…' : 'Next'}
                             </Button>

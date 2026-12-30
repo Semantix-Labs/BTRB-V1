@@ -14,7 +14,7 @@ for insert
 to anon, authenticated -- authenticated: an admin testing the form while logged in
 with check (
   bucket_id = 'application-documents'
-  and split_part(name, '/', 1) in ('nic', 'certifications', 'education', 'work', 'cv', 'insurance')
+  and split_part(name, '/', 1) in ('nic', 'certifications', 'education', 'work', 'cv', 'insurance', 'payment-proofs')
   and name ~* '\.(pdf|jpe?g|png|gif|webp|heic|heif)$'
 );
 

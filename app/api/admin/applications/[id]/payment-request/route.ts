@@ -34,11 +34,7 @@ function buildEmail(name: string, fee: string, link: string): string {
             </p>
             <p style="font-size:15px;line-height:1.7;margin-bottom:8px">Please deposit the fee into the following account:</p>
             <table style="border-collapse:collapse;background:#f9fafb;border-radius:8px;margin-bottom:24px">
-                ${row('Account name', BANK_DETAILS.accountName)}
-                ${row('Account number', BANK_DETAILS.accountNumber)}
-                ${row('Bank', BANK_DETAILS.bank)}
-                ${row('Branch', BANK_DETAILS.branch)}
-                ${row('SWIFT code', BANK_DETAILS.swiftCode)}
+                ${BANK_DETAILS.map(([label, value]) => row(label, value)).join('')}
                 ${row('Reference', `${name} – Application fee`)}
             </table>
             <p style="font-size:15px;line-height:1.7">Once paid, upload your receipt or bank slip (PDF, JPG or PNG) using your private link:</p>

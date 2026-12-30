@@ -54,6 +54,9 @@ export interface ApplicationFormData {
     agreeEthics?: boolean;
     agreePoliceClearance?: boolean;
 
+    // Payment
+    paymentProofFileName?: string;
+
     // Actual File objects, keyed by field name — lifted up so review-and-submit can upload them
     files?: Record<string, File>;
 }

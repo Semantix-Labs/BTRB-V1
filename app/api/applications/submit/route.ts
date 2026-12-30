@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { isResidence } from '@/lib/fees'
+import { BANK_DETAILS_READY } from '@/lib/bank-details'
+
+// A receipt uploaded by the form's payment step
+const PAYMENT_PROOF_PATH = /^payment-proofs\/[\w.-]+\.(pdf|jpe?g|png|gif|webp|heic|heif)$/i
 
 export async function POST(req: NextRequest) {
     const body = await req.json()
@@ -22,6 +26,12 @@ export async function POST(req: NextRequest) {
     const currentResidence = body.current_residence
     if (!isResidence(currentResidence)) {
         return NextResponse.json({ error: 'Please tell us where you currently live.' }, { status: 400 })
+    }
+
+    // The fee must be paid before applying (required once the form shows BARB's bank details)
+    const paymentProof = PAYMENT_PROOF_PATH.test(String(body.payment_proof_file_name ?? '')) ? body.payment_proof_file_name : null
+    if (BANK_DETAILS_READY && !paymentProof) {
+        return NextResponse.json({ error: 'Please upload your proof of payment before submitting.' }, { status: 400 })
     }
 
     // Anon client — RLS policy "anon_can_submit_application" must allow INSERT
@@ -73,6 +83,8 @@ export async function POST(req: NextRequest) {
         work_experience_file_name: body.work_experience_file_name,
         cv_file_name: body.cv_file_name,
         insurance_file_name: body.insurance_file_name,
+        payment_proof_file_name: paymentProof,
+        payment_proof_uploaded_at: paymentProof ? new Date().toISOString() : null,
 
         resident: body.resident ?? false,
         agree_objectives: body.agree_objectives ?? false,
